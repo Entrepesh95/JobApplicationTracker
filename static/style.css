@@ -1,0 +1,58 @@
+body {
+    font-family: Arial, sans-serif;   
+    max-width: 700px;                 
+    margin: 40px auto;                
+    padding: 0 20px;                  
+    color: #333;                      
+    background-color: #f7f7f7;        
+}
+
+/* --- Headings --- */
+h1 {
+    color: #2c3e50;
+}
+h2 {
+    color: #2c3e50;
+    margin-top: 30px;                 
+}
+
+/* --- Inputs and the status dropdown in the form --- */
+input, select {
+    padding: 8px;                     
+    margin: 4px 4px 4px 0;            
+    border: 1px solid #ccc;           
+    border-radius: 4px;               
+    font-size: 14px;
+}
+
+/* --- Buttons --- */
+button {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 4px;
+    background-color: #3498db;        
+    color: white;
+    cursor: pointer;                  
+    font-size: 14px;
+}
+button:hover {
+    background-color: #2980b9;        
+}
+
+/* --- The list of applications --- */
+ul {
+    list-style: none;                 
+    padding: 0;
+}
+
+/* Each application row */
+li {
+    background-color: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 10px;
+    display: flex;                    
+    align-items: center;             
+    gap: 10px;                        
+}

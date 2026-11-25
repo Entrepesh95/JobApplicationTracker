@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Application Tracker</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <h1>Welcome to the Job Application Tracker</h1>
+
+    <!-- job form -->
+    <h2>Add an application</h2>
+    <input type="text" id="company" placeholder="Company">
+    <input type="text" id="role" placeholder="Role">
+    <input type="text" id="status" placeholder="Status">
+    <button id="add-btn">Add</button>
+
+    <h2>My applications</h2>
+
+
+    <label>Filter by status</label>
+    <select id="filter">
+        <option value="">All</option>
+        <option value="Applied">Applied</option>
+        <option value="Interviewed">Interviewed</option>
+        <option value="Offer">Offer</option>
+        <option value="Rejected">Rejected</option>
+    </select>
+
+    <ul id="job-list"></ul>
+
+    <script>
+
+        // this function will fetch the job applications SECTION --------------------------
+        async function loadJobApplications() {
+
+            // construnting the url based on the filter
+            const filterValue = document.getElementById("filter").value;
+            let url = "/applications";
+            if (filterValue) {
+                url = `/applications?status=${filterValue}`;
+            }
+
+            // variable taht stores a get request to the API
+            const response = await fetch(url);
+            // variable that turns the result from above into a JS array (list)
+            const applications = await response.json()
+
+
+            // get the ul by id
+            const list = document.getElementById("job-list");
+            //clearing the list before adding items into it
+            list.innerHTML="";
+
+
+            //build the list using a for loop, then insert it
+            for (const app of applications) {
+                // for each job application we create an element <li>
+                const li = document.createElement("li");
+                // create the text to insert into the li
+                li.textContent = `${app.company} - ${app.role} (${app.status})`;
+
+                //creating a del button for each job application on the html
+                const delBtn = document.createElement("button");
+                delBtn.textContent = "Delete";
+
+                //adding a function to the del button (this will grab the id and target the API url id to delete this particular item)
+                delBtn.addEventListener("click", async function() {
+                    await fetch(`/applications/${app.id}`, {method: "DELETE"});
+                    // reload the job list applications
+                    loadJobApplications();
+                });
+
+                // // CREATING A DROPDOWN MENU TO SELECT JOB STATUS
+                const selectOption = document.createElement("select");
+                const job_statuses = ["Applied", "Interviewed", "Offer", "Rejected"];
+
+                for (const current_status of job_statuses) {
+                    const option = document.createElement("option");
+                    option.value = current_status;
+                    option.textContent = current_status;
+                    if ( current_status === app.status) {
+                        option.selected = true;
+                    }
+                    selectOption.appendChild(option);
+                }
+
+                // a function to make the changes to the server and the html page
+                selectOption.addEventListener("change", async function () {
+                    await fetch(`/applications/${app.id}`, {method: "PUT", headers: { "content-Type": "application/json" }, body: JSON.stringify({ status: selectOption.value })
+                    });
+                    loadJobApplications();
+                });
+
+                
+
+                // adding a button to the list
+                li.appendChild(delBtn);
+
+                document.getElementById("filter").addEventListener("change", loadJobApplications);
+
+                // adding the options button
+                li.appendChild(selectOption);
+
+                //then add it to the <ul>
+                list.appendChild(li);
+            }
+        }
+        
+
+        // ADDING A JOB APPLICATION TO THE PAGE SECTION ------------------------------
+
+        // grabbing the id from the button from the form
+        const addBtn = document.getElementById("add-btn");
+
+
+        // a function that runs everytime the button is clicked to send a post request
+        addBtn.addEventListener("click", async function () {
+
+
+            // grabbing the input from the user (from the form)
+            const company = document.getElementById("company").value;
+            const role = document.getElementById("role").value;
+            const status = document.getElementById("status").value;
+
+
+            //sending a post request to the API with the new job application
+            await fetch("/applications", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({company: company, role: role, status: status})
+            });
+
+
+            // here we clean up the text fields after submitting the form
+            document.getElementById("company").value = "";
+            document.getElementById("role").value = "";
+            document.getElementById("status").value = "";
+
+            // this function will refresh the list, making sure the new job application shows 
+            loadJobApplications();
+            
+        })
+
+
+
+        // run the script as soon as the page loads
+        loadJobApplications();
+    </script>
+    
+</body>
+</html>
