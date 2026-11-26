@@ -1,0 +1,27 @@
+name: CI                          # the name shown on GitHub
+
+on: [push]                        # WHEN to run: on every push
+
+jobs:
+  test:                           # a job called "test"
+    runs-on: ubuntu-latest        # run it on a fresh Linux machine GitHub provides
+    steps:
+      # 1. Get a copy of your code onto the robot's machine
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      # 2. Install Python on it
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"   # match roughly what you use
+
+      # 3. Install your app's dependencies + pytest
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install pytest
+
+      # 4. Run your tests
+      - name: Run tests
+        run: pytest
