@@ -9,11 +9,15 @@
 <body>
     <h1>Welcome to the Job Application Tracker</h1>
 
+    <!-- using jinja template to display the user logged in, in the current session -->
+     <p>logged in as {{ username }} - <a href="/logout">Log Out</a></p>
+
     <!-- job form -->
     <h2>Add an application</h2>
     <input type="text" id="company" placeholder="Company">
     <input type="text" id="role" placeholder="Role">
     <input type="text" id="status" placeholder="Status">
+    <input type="text" id="link" placeholder="Job link optional..">
     <button id="add-btn">Add</button>
 
     <h2>My applications</h2>
@@ -59,7 +63,15 @@
                 // for each job application we create an element <li>
                 const li = document.createElement("li");
                 // create the text to insert into the li
-                li.textContent = `${app.company} - ${app.role} (${app.status})`;
+                li.textContent = `${app.company} - ${app.role} (${app.status}) - applied ${app.date_applied}`;
+
+                if (app.link) {
+                    const a = document.createElement("a");
+                    a.href = app.link;
+                    a.textContent = "View job";
+                    a.target = "_blank";
+                    li.appendChild(a);
+                }
 
                 //creating a del button for each job application on the html
                 const delBtn = document.createElement("button");
@@ -123,13 +135,14 @@
             const company = document.getElementById("company").value;
             const role = document.getElementById("role").value;
             const status = document.getElementById("status").value;
+            const link = document.getElementById("link").value;
 
 
             //sending a post request to the API with the new job application
             await fetch("/applications", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({company: company, role: role, status: status})
+                body: JSON.stringify({company: company, role: role, status: status, link: link})
             });
 
 
@@ -137,6 +150,7 @@
             document.getElementById("company").value = "";
             document.getElementById("role").value = "";
             document.getElementById("status").value = "";
+            document.getElementById("link").value = "";
 
             // this function will refresh the list, making sure the new job application shows 
             loadJobApplications();
