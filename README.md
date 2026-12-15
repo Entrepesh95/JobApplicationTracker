@@ -11,12 +11,10 @@ see in the browser), the back end (the server behind the scenes), a database
 together.
 
 ## login/signup page
-![login/signup]()
-
-
+![login/signup](https://github.com/Entrepesh95/JobApplicationTracker/blob/main/jobmain.png)
 
 ## main page
-
+![main page]()
 ---
 
 ## What it does
