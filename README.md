@@ -14,7 +14,7 @@ together.
 ![login/signup](https://github.com/Entrepesh95/JobApplicationTracker/blob/main/jobmain.png)
 
 ## main page
-![main page]()
+![main page](https://github.com/Entrepesh95/JobApplicationTracker/blob/main/joblist.png)
 ---
 
 ## What it does
