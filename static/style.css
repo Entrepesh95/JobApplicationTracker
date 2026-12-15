@@ -1,58 +1,114 @@
-body {
-    font-family: Arial, sans-serif;   
-    max-width: 700px;                 
-    margin: 40px auto;                
-    padding: 0 20px;                  
-    color: #333;                      
-    background-color: #f7f7f7;        
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --accent:#a855f7;
+  --accent-2:#6366f1;
+  --grad:linear-gradient(135deg,#a855f7,#6366f1);
+  --text:#eef0f7;
+  --muted:#b4b0cf;
+  --line:rgba(255,255,255,.12);
+  --glass:rgba(255,255,255,.06);
 }
 
-/* --- Headings --- */
-h1 {
-    color: #2c3e50;
-}
-h2 {
-    color: #2c3e50;
-    margin-top: 30px;                 
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:Inter,system-ui,-apple-system,sans-serif;
+  color:var(--text);
+  min-height:100vh;
+  background:
+    radial-gradient(1200px 500px at 15% -5%,#3b1d6e,transparent 60%),
+    radial-gradient(1000px 600px at 95% 105%,#1e3a8a,transparent 55%),
+    #0b0b16;
+  background-attachment:fixed;
+  padding:28px 18px;
 }
 
-/* --- Inputs and the status dropdown in the form --- */
-input, select {
-    padding: 8px;                     
-    margin: 4px 4px 4px 0;            
-    border: 1px solid #ccc;           
-    border-radius: 4px;               
-    font-size: 14px;
+/* ---- shared controls ---- */
+label{font-size:12.5px;font-weight:600;color:#cbd5e1;margin-bottom:6px;display:block}
+.fld{
+  width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:11px;
+  font-size:14px;font-family:inherit;background:rgba(255,255,255,.06);color:#fff;
+}
+.fld::placeholder{color:#9aa0bd}
+.fld:focus{outline:none;border-color:var(--accent);background:rgba(255,255,255,.1)}
+.btn{
+  border:none;border-radius:11px;background:var(--grad);color:#fff;font-weight:700;
+  font-size:14.5px;cursor:pointer;font-family:inherit;padding:12px 18px;
+  box-shadow:0 10px 24px rgba(124,58,237,.35);transition:filter .15s,transform .05s;
+}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(1px)}
+.btn-ghost{background:rgba(255,255,255,.08);box-shadow:none;border:1px solid var(--line)}
+
+.glass{
+  background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.45);
 }
 
-/* --- Buttons --- */
-button {
-    padding: 8px 14px;
-    border: none;
-    border-radius: 4px;
-    background-color: #3498db;        
-    color: white;
-    cursor: pointer;                  
-    font-size: 14px;
+/*LOGIN PAGE */
+.auth-page{min-height:calc(100vh - 56px);display:flex;align-items:center;justify-content:center}
+.auth-card{width:100%;max-width:420px;padding:38px 34px;display:flex;flex-direction:column}
+.auth-card .badge{
+  width:50px;height:50px;border-radius:14px;background:var(--grad);
+  display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:18px;
 }
-button:hover {
-    background-color: #2980b9;        
+.auth-card h1{font-size:23px;font-weight:800;line-height:1.2}
+.auth-card .sub{color:var(--muted);font-size:13px;margin:7px 0 22px}
+.auth-card .fld{margin-bottom:15px}
+.auth-card .btn{width:100%;margin-top:4px}
+.divider{display:flex;align-items:center;gap:12px;margin:22px 0 18px;color:var(--muted);font-size:12.5px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/*  DASHBOARD (index.html) */
+.shell{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 22px}
+.topbar h1{font-size:19px;font-weight:800}
+.topbar .who{font-size:12.5px;color:var(--muted)}
+.topbar .who a{color:#c4b5fd;text-decoration:none;font-weight:600}
+
+.panel{padding:20px 22px}
+.panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:14px;font-weight:700}
+
+.formrow{display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:9px}
+.formrow .btn{padding:11px 22px}
+@media(max-width:620px){.formrow{grid-template-columns:1fr 1fr}.formrow .btn{grid-column:1/-1}}
+
+.listhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.listhead h2{margin-bottom:0}
+.sel{
+  padding:8px 11px;border:1px solid var(--line);border-radius:9px;font-size:12.5px;
+  background:rgba(255,255,255,.06);font-family:inherit;color:#e7e7f5;cursor:pointer;
 }
 
-/* --- The list of applications --- */
-ul {
-    list-style: none;                 
-    padding: 0;
+/* the applications list (built by JS) */
+#job-list{list-style:none}
+.job{
+  display:flex;align-items:center;gap:14px;padding:13px 15px;margin-bottom:10px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:13px;
 }
+.job .co{
+  width:38px;height:38px;border-radius:10px;background:var(--grad);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;
+}
+.job .info{flex:1;min-width:0}
+.job .info .t{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job .info .m{font-size:12px;color:#aaa6c6;margin-top:2px}
+.job .controls{display:flex;align-items:center;gap:9px;flex-shrink:0}
 
-/* Each application row */
-li {
-    background-color: white;
-    border: 1px solid #e0e0e0;
-    border-radius: 6px;
-    padding: 12px;
-    margin-bottom: 10px;
-    display: flex;                    
-    align-items: center;             
-    gap: 10px;                        
+.viewlink{font-size:12px;color:#c4b5fd;text-decoration:none;font-weight:600}
+.viewlink:hover{text-decoration:underline}
+
+.pill{font-size:11px;font-weight:700;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.12);color:#ddd;white-space:nowrap}
+.pill.p-applied{background:rgba(59,130,246,.25);color:#93c5fd}
+.pill.p-interviewed{background:rgba(245,158,11,.22);color:#fcd34d}
+.pill.p-offer{background:rgba(34,197,94,.22);color:#86efac}
+.pill.p-rejected{background:rgba(239,68,68,.22);color:#fca5a5}
+
+.del{
+  border:none;background:rgba(255,255,255,.08);color:#f0a5a5;cursor:pointer;
+  width:30px;height:30px;border-radius:8px;font-size:14px;font-family:inherit;line-height:1;
 }
+.del:hover{background:rgba(239,68,68,.25)}
+
+.empty{color:var(--muted);font-size:13px;padding:18px 2px}

@@ -7,32 +7,47 @@
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <h1>Welcome to the Job Application Tracker</h1>
+    
+    <div class="shell">
 
-    <!-- using jinja template to display the user logged in, in the current session -->
-     <p>logged in as {{ username }} - <a href="/logout">Log Out</a></p>
+        <div class="glass topbar">
+            <h1>Job Application Tracker</h1>
+            <!-- using jinja template to display the user logged in, in the current session -->
+            <div class="who">{{ username }} · <a href="/logout">Log Out</a></div>
+        </div>
 
-    <!-- job form -->
-    <h2>Add an application</h2>
-    <input type="text" id="company" placeholder="Company">
-    <input type="text" id="role" placeholder="Role">
-    <input type="text" id="status" placeholder="Status">
-    <input type="text" id="link" placeholder="Job link optional..">
-    <button id="add-btn">Add</button>
+        <!-- job form -->
+        <div class="glass panel">
+            <h2>Add an application</h2>
+            <div class="formrow">
+                <input class="fld" type="text" id="company" placeholder="Company">
+                <input class="fld" type="text" id="role" placeholder="Role">
+                <input class="fld" type="text" id="status" placeholder="Status">
+                <input class="fld" type="text" id="link" placeholder="Job link optional..">
+                <button class="btn" id="add-btn">Add</button>
+            </div>
+        </div>
 
-    <h2>My applications</h2>
+        <!-- a card that holds the filter and the list of applications -->
+        <div class="glass panel">
 
+            <div class="listhead">
+                <h2>My applications</h2>
 
-    <label>Filter by status</label>
-    <select id="filter">
-        <option value="">All</option>
-        <option value="Applied">Applied</option>
-        <option value="Interviewed">Interviewed</option>
-        <option value="Offer">Offer</option>
-        <option value="Rejected">Rejected</option>
-    </select>
+                <label>Filter by status</label>
+                <select id="filter" class="sel">
+                    <option value="">All</option>
+                    <option value="Applied">Applied</option>
+                    <option value="Interviewed">Interviewed</option>
+                    <option value="Offer">Offer</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
 
-    <ul id="job-list"></ul>
+            <ul id="job-list"></ul>
+        </div>
+
+    </div>
 
     <script>
 
@@ -57,35 +72,61 @@
             //clearing the list before adding items into it
             list.innerHTML="";
 
+            // if there are no applications, show a friendly message instead of an empty box
+            if (applications.length === 0) {
+                const empty = document.createElement("li");
+                empty.className = "empty";
+                empty.textContent = "No applications yet, please add your first job application.";
+                list.appendChild(empty);
+                return;
+            }
+
 
             //build the list using a for loop, then insert it
             for (const app of applications) {
                 // for each job application we create an element <li>
                 const li = document.createElement("li");
-                // create the text to insert into the li
-                li.textContent = `${app.company} - ${app.role} (${app.status}) - applied ${app.date_applied}`;
+                li.className = "job";
+
+                const co = document.createElement("div");
+                co.className = "co";
+                co.textContent = (app.company || "?").charAt(0).toUpperCase();
+
+                const info = document.createElement("div");
+                info.className = "info";
+                const t = document.createElement("div");
+                t.className = "t";
+                t.textContent = app.company;
+                const m = document.createElement("div");
+                m.className = "m";
+                m.textContent = `${app.role} · applied ${app.date_applied}`;
+                info.appendChild(t);
+                info.appendChild(m);
+
+                // adding the controls group together 
+                const controls = document.createElement("div");
+                controls.className = "controls";
 
                 if (app.link) {
                     const a = document.createElement("a");
+                    a.className = "viewlink";
                     a.href = app.link;
                     a.textContent = "View job";
                     a.target = "_blank";
-                    li.appendChild(a);
+                    controls.appendChild(a);
                 }
 
-                //creating a del button for each job application on the html
-                const delBtn = document.createElement("button");
-                delBtn.textContent = "Delete";
-
-                //adding a function to the del button (this will grab the id and target the API url id to delete this particular item)
-                delBtn.addEventListener("click", async function() {
-                    await fetch(`/applications/${app.id}`, {method: "DELETE"});
-                    // reload the job list applications
-                    loadJobApplications();
-                });
+                // a quick visual badge of the status (blue/amber/green/red via CSS)
+                const pill = document.createElement("span");
+                //the class changes colour based on the status"
+                pill.className = "pill p-" + (app.status || "").toLowerCase();
+                pill.textContent = app.status;
+                controls.appendChild(pill);
 
                 // // CREATING A DROPDOWN MENU TO SELECT JOB STATUS
                 const selectOption = document.createElement("select");
+                // NEW: "sel" class styles the dropdown to match the theme
+                selectOption.className = "sel";
                 const job_statuses = ["Applied", "Interviewed", "Offer", "Rejected"];
 
                 for (const current_status of job_statuses) {
@@ -105,21 +146,35 @@
                     loadJobApplications();
                 });
 
-                
+                //adding the dropdown into the controls group
+                controls.appendChild(selectOption);
 
-                // adding a button to the list
-                li.appendChild(delBtn);
+                //creating a del button for each job application on the html
+                const delBtn = document.createElement("button");
+                // style the button as an X
+                delBtn.className = "del";
+                delBtn.textContent = "✕";
 
-                document.getElementById("filter").addEventListener("change", loadJobApplications);
+                //adding a function to the del button (this will grab the id and target the API url id to delete this particular item)
+                delBtn.addEventListener("click", async function() {
+                    await fetch(`/applications/${app.id}`, {method: "DELETE"});
+                    // reload the job list applications
+                    loadJobApplications();
+                });
 
-                // adding the options button
-                li.appendChild(selectOption);
+                //add the delete button into the controls group
+                controls.appendChild(delBtn);
+
+                //three pieces into the <li> in order: avatar, info, then the controls
+                li.appendChild(co);
+                li.appendChild(info);
+                li.appendChild(controls);
 
                 //then add it to the <ul>
                 list.appendChild(li);
             }
         }
-        
+
 
         // ADDING A JOB APPLICATION TO THE PAGE SECTION ------------------------------
 
@@ -152,16 +207,19 @@
             document.getElementById("status").value = "";
             document.getElementById("link").value = "";
 
-            // this function will refresh the list, making sure the new job application shows 
+            // this function will refresh the list, making sure the new job application shows
             loadJobApplications();
-            
+
         })
 
+
+        //this listens for the filter changing and reloads the list. 
+        document.getElementById("filter").addEventListener("change", loadJobApplications);
 
 
         // run the script as soon as the page loads
         loadJobApplications();
     </script>
-    
+
 </body>
 </html>
