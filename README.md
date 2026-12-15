@@ -10,6 +10,13 @@ see in the browser), the back end (the server behind the scenes), a database
 (where everything is stored), and user accounts with secure login — all working
 together.
 
+## login/signup page
+![login/signup]()
+
+
+
+## main page
+
 ---
 
 ## What it does
